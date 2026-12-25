@@ -1,6 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { genererTilbudstekst } from './api/claude.js'
-import StengtSide from './components/StengtSide.jsx'
 import { STENGT_FOR_NYE } from './config.js'
 import PrismalLogo from './components/PrismalLogo.jsx'
 import { AuthProvider, useAuth } from './contexts/AuthContext.jsx'
@@ -501,9 +500,7 @@ function AppInnhold() {
 
       <main className={`app-main${steg === 'landing' ? ' app-main--landing' : ''}`}>
         <Suspense fallback={<div className="auth-laster">Laster...</div>}>
-        {steg === 'landing' && STENGT_FOR_NYE ? (
-          <StengtSide innlogget={!!bruker} onLoggInn={() => bruker ? setSteg('skjema') : setVisLogin('logginn')} />
-        ) : steg === 'landing' ? (
+        {steg === 'landing' ? (
           <Landingsside onStart={() => bruker ? setSteg('skjema') : setVisLogin('registrer')} onRegistrer={() => bruker ? setSteg('skjema') : setVisLogin('registrer')} />
         ) : steg === 'skjema' ? (
           <TilbudSkjema
