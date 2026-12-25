@@ -4936,3 +4936,15 @@ textarea { resize: vertical; }
   color: var(--tekst-sekundaer);
   margin-left: 4px;
 }
+
+/* ── Stengt-side (nedleggelse) ─────────────────────────────────────── */
+.stengt {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 88px 24px 96px;
+  text-align: center;
+}
+.stengt h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.2; margin: 0 0 20px; color: #0f172a; }
+.stengt p { font-size: 17px; line-height: 1.6; margin: 0 0 14px; color: #334155; }
+.stengt .l2-cta { margin: 14px 0 26px; }
+.stengt-kontakt a { color: #1d4ed8; }

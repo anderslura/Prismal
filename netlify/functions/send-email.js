@@ -1,8 +1,14 @@
 const { createClient } = require('@supabase/supabase-js')
+const { hentBruker } = require('../lib/krevInnlogging')
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ error: 'Method Not Allowed' }) }
+  }
+
+  const bruker = await hentBruker(event)
+  if (!bruker) {
+    return { statusCode: 401, body: JSON.stringify({ error: 'Du må være innlogget' }) }
   }
 
   let body
@@ -12,7 +18,7 @@ exports.handler = async (event) => {
     return { statusCode: 400, body: JSON.stringify({ error: 'Ugyldig JSON' }) }
   }
 
-  const { tilEpost, skjema, pdfBase64, brukerEpost, bruker_id, isPro } = body
+  const { tilEpost, skjema, pdfBase64, brukerEpost, isPro } = body
 
   if (!tilEpost || !pdfBase64 || !skjema) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Mangler påkrevde felt' }) }
@@ -66,7 +72,7 @@ exports.handler = async (event) => {
     try {
       const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
       await sb.from('sendte_tilbud').insert({
-        bruker_id: bruker_id || null,
+        bruker_id: bruker.id,
         tilbudsnummer: skjema.tilbudsnummer,
         kundenavn: skjema.kundenavn || null,
         kunde_epost: tilEpost,

@@ -4,10 +4,16 @@
  * API-nøkkel holdes server-side og eksponeres aldri til klienten.
  */
 
+const { hentBruker } = require('../lib/krevInnlogging')
+
 exports.handler = async (event) => {
   // Kun POST tillatt
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, body: JSON.stringify({ feil: 'Metode ikke tillatt' }) }
+  }
+
+  if (!(await hentBruker(event))) {
+    return { statusCode: 401, body: JSON.stringify({ feil: 'Du må være innlogget' }) }
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY

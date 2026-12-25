@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { genererTilbudstekst } from './api/claude.js'
-import Landingsside from './components/Landingsside.jsx'
+import StengtSide from './components/StengtSide.jsx'
+import { STENGT_FOR_NYE } from './config.js'
 import PrismalLogo from './components/PrismalLogo.jsx'
 import { AuthProvider, useAuth } from './contexts/AuthContext.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -11,6 +12,7 @@ import { hentMaterialer } from './api/materialService.js'
 const TilbudSkjema    = lazy(() => import('./components/TilbudSkjema.jsx'))
 const TilbudPreview   = lazy(() => import('./components/TilbudPreview.jsx'))
 const SendteHistorikk = lazy(() => import('./components/SendteHistorikk.jsx'))
+const Landingsside    = lazy(() => import('./components/Landingsside.jsx'))
 const LoginModal      = lazy(() => import('./components/LoginModal.jsx'))
 const PersonvernModal = lazy(() => import('./components/PersonvernModal.jsx'))
 
@@ -290,6 +292,7 @@ function AppInnhold() {
 
   // ── Stripe: start checkout ───────────────────────────────────────────
   async function startCheckout() {
+    if (STENGT_FOR_NYE) return
     if (!bruker) { setVisOppgrader(false); setVisLogin('registrer'); return }
     setCheckoutLaster(true)
     try {
@@ -367,7 +370,7 @@ function AppInnhold() {
             {!bruker && (
               <button className="btn btn-secondary" onClick={() => setVisLogin('logginn')}>Logg inn</button>
             )}
-            {steg === 'landing' && (<>
+            {steg === 'landing' && !STENGT_FOR_NYE && (<>
               <button className="btn btn-primary" onClick={() => bruker ? setSteg('skjema') : setVisLogin('registrer')}>
                 {bruker ? 'Lag tilbud →' : 'Kom i gang →'}
               </button>
@@ -484,21 +487,23 @@ function AppInnhold() {
           {trengerRegistrering ? (
             <span>Registrer deg gratis for å fortsette — du får {MAKS_GRATIS_FORSOK} tilbud inkludert</span>
           ) : trengerOppgradering ? (
-            <span>Du har brukt alle {MAKS_GRATIS_FORSOK} gratis tilbud — oppgrader til Pro for å fortsette</span>
+            <span>Du har brukt alle {MAKS_GRATIS_FORSOK} gratis tilbud — {STENGT_FOR_NYE ? 'Prismal er stengt for nye abonnementer' : 'oppgrader til Pro for å fortsette'}</span>
           ) : (
             <span>
-              <><strong>{forsokGjenstaende} av {MAKS_GRATIS_FORSOK} gratis tilbud</strong> gjenstår — oppgrader til Pro for ubegrenset bruk</>
+              <><strong>{forsokGjenstaende} av {MAKS_GRATIS_FORSOK} gratis tilbud</strong> gjenstår{STENGT_FOR_NYE ? '' : ' — oppgrader til Pro for ubegrenset bruk'}</>
             </span>
           )}
-          <button className="btn-pro-oppgrader" onClick={() => setVisOppgrader(true)}>
+          {!STENGT_FOR_NYE && <button className="btn-pro-oppgrader" onClick={() => setVisOppgrader(true)}>
             Oppgrader til Pro — 59 kr/mnd
-          </button>
+          </button>}
         </div>
       )}
 
       <main className={`app-main${steg === 'landing' ? ' app-main--landing' : ''}`}>
         <Suspense fallback={<div className="auth-laster">Laster...</div>}>
-        {steg === 'landing' ? (
+        {steg === 'landing' && STENGT_FOR_NYE ? (
+          <StengtSide innlogget={!!bruker} onLoggInn={() => bruker ? setSteg('skjema') : setVisLogin('logginn')} />
+        ) : steg === 'landing' ? (
           <Landingsside onStart={() => bruker ? setSteg('skjema') : setVisLogin('registrer')} onRegistrer={() => bruker ? setSteg('skjema') : setVisLogin('registrer')} />
         ) : steg === 'skjema' ? (
           <TilbudSkjema
@@ -567,7 +572,16 @@ function AppInnhold() {
       )}
 
       {/* Oppgrader til Pro — modal */}
-      {visOppgrader && (
+      {visOppgrader && STENGT_FOR_NYE && (
+        <div className="modal-bakgrunn" onClick={() => setVisOppgrader(false)}>
+          <div className="modal-boks oppgrader-modal" onClick={e => e.stopPropagation()}>
+            <button className="modal-lukk" onClick={() => setVisOppgrader(false)}>✕</button>
+            <h2>Stengt for nye abonnementer</h2>
+            <p>Prismal legges ned, og det er ikke lenger mulig å kjøpe Pro.</p>
+          </div>
+        </div>
+      )}
+      {visOppgrader && !STENGT_FOR_NYE && (
         <div className="modal-bakgrunn" onClick={() => setVisOppgrader(false)}>
           <div className="modal-boks oppgrader-modal" onClick={e => e.stopPropagation()}>
             <button className="modal-lukk" onClick={() => setVisOppgrader(false)}>✕</button>

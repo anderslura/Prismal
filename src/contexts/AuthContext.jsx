@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { STENGT_FOR_NYE } from '../config.js'
 
 const AuthContext = createContext(null)
 
@@ -56,6 +57,7 @@ export function AuthProvider({ children }) {
   }
 
   async function registrer(epost, passord) {
+    if (STENGT_FOR_NYE) throw new Error('Prismal er stengt for nye kunder.')
     const { error } = await supabase.auth.signUp({ email: epost, password: passord })
     if (error) throw error
     // Meta Pixel: spor vellykket registrering for konverteringsoptimering

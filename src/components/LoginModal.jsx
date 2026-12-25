@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import { supabase } from '../lib/supabase.js'
+import { STENGT_FOR_NYE } from '../config.js'
 
 export default function LoginModal({ onLukk, initialModus = 'logginn' }) {
   const { loggInn, registrer } = useAuth()
@@ -34,7 +35,7 @@ export default function LoginModal({ onLukk, initialModus = 'logginn' }) {
       }
     } catch (err) {
       const meldinger = {
-        'Invalid login credentials': 'Feil e-post eller passord — eller du har ikke opprettet konto enda.',
+        'Invalid login credentials': 'Feil e-post eller passord' + (STENGT_FOR_NYE ? '.' : ' — eller du har ikke opprettet konto enda.'),
         'Email not confirmed': 'Bekreft e-posten din før du logger inn.',
         'User already registered': 'Denne e-posten er allerede registrert.',
         'Password should be at least 6 characters': 'Passordet må være minst 6 tegn.',
@@ -43,7 +44,7 @@ export default function LoginModal({ onLukk, initialModus = 'logginn' }) {
       // Nytt forsøk på et ikke-eksisterende passord ER det vanligste tegnet på at
       // brukeren aldri opprettet konto (Supabase gir samme feil for begge tilfeller
       // av sikkerhetsgrunner). Vis en direkte vei til "Opprett konto" her.
-      if (err.message === 'Invalid login credentials' && modus === 'logginn') {
+      if (!STENGT_FOR_NYE && err.message === 'Invalid login credentials' && modus === 'logginn') {
         setVisOpprettHint(true)
       }
     } finally {
@@ -158,7 +159,9 @@ export default function LoginModal({ onLukk, initialModus = 'logginn' }) {
             </button>
 
             <p className="modal-bytt">
-              {modus === 'logginn' ? (
+              {modus === 'logginn' ? STENGT_FOR_NYE ? (
+                <>Prismal er stengt for nye kunder.</>
+              ) : (
                 <>Ny bruker? <button type="button" onClick={() => { setModus('registrer'); setFeil(''); setVisOpprettHint(false) }}>Opprett konto</button></>
               ) : modus === 'registrer' ? (
                 <>Har konto? <button type="button" onClick={() => { setModus('logginn'); setFeil(''); setVisOpprettHint(false) }}>Logg inn</button></>

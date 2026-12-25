@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, Fragment } from 'react'
 import { hentTemaFarger } from './PdfTemavelger.jsx'
 import PrismalLogo from './PrismalLogo.jsx'
 import { genererPdfBase64, genererPdfBlobUrl } from '../api/pdf.js'
-import { supabase } from '../lib/supabase.js'
+import { supabase, authHeader } from '../lib/supabase.js'
 
 export default function TilbudPreview({ skjema, oppdaterTekst, onLastNed, onTilbake, onNyttTilbud, isPro = true, bruker }) {
   const [visSendModal, setVisSendModal]     = useState(false)
@@ -96,7 +96,7 @@ export default function TilbudPreview({ skjema, oppdaterTekst, onLastNed, onTilb
       const { logoUrl: _logo, ...skjemaUtenLogo } = skjema
       const res = await fetch('/.netlify/functions/send-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
         body: JSON.stringify({
           tilEpost:    mottakerEpost,
           skjema:      skjemaUtenLogo,
